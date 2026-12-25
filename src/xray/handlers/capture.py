@@ -1,5 +1,6 @@
 """Capture handlers."""
 
+from collections.abc import Sequence
 import base64
 
 from mcp.types import Tool, TextContent, ImageContent
@@ -64,7 +65,7 @@ class CaptureHandler(BaseHandler):
             ),
         ]
 
-    async def handle(self, name: str, arguments: dict) -> list[TextContent | ImageContent] | None:
+    async def handle(self, name: str, arguments: dict) -> Sequence[TextContent | ImageContent] | None:
         """Handle capture tool calls."""
         if name not in self.TOOLS:
             return None

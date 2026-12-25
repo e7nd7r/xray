@@ -1,5 +1,6 @@
 """Base handler class for XRay tools."""
 
+from collections.abc import Sequence
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
@@ -27,7 +28,7 @@ class BaseHandler(ABC):
         pass
 
     @abstractmethod
-    async def handle(self, name: str, arguments: dict) -> list[TextContent | ImageContent] | None:
+    async def handle(self, name: str, arguments: dict) -> Sequence[TextContent | ImageContent] | None:
         """Handle a tool call.
 
         Returns:

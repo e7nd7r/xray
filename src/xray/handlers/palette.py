@@ -4,8 +4,10 @@ MCP tools for AI-assisted color generation and palette file I/O.
 Part of DES-004: Color Palette Panel.
 """
 
+from collections.abc import Sequence
 import json
 from pathlib import Path
+from typing import Any
 
 from mcp.types import Tool, TextContent, ImageContent
 
@@ -274,7 +276,7 @@ class PaletteHandler(BaseHandler):
 
     async def handle(
         self, name: str, arguments: dict
-    ) -> list[TextContent | ImageContent] | None:
+    ) -> Sequence[TextContent | ImageContent] | None:
         """Handle palette tool calls."""
         if name not in self.TOOLS:
             return None
@@ -453,7 +455,7 @@ class PaletteHandler(BaseHandler):
             # Handle both array of colors and full palette state
             if isinstance(data, list):
                 # Just colors array - wrap in palette state
-                palette_data = {
+                palette_data: dict[str, Any] = {
                     "colors": data,
                     "generationMode": "algorithm",
                     "selectedAlgorithm": "complementary",
@@ -551,7 +553,7 @@ class PaletteHandler(BaseHandler):
             context, warnings = self._prepare_sheet_context(sheet, palette_data)
             if context is None:
                 # warnings contains error message
-                return self._error(warnings)
+                return self._error(str(warnings))
 
             # Generate HTML using template
             html = render_palette_report(context)

@@ -1,5 +1,6 @@
 """DOM interaction handlers."""
 
+from collections.abc import Sequence
 from mcp.types import Tool, TextContent, ImageContent
 
 from .base import BaseHandler
@@ -121,7 +122,7 @@ class InteractionHandler(BaseHandler):
             ),
         ]
 
-    async def handle(self, name: str, arguments: dict) -> list[TextContent | ImageContent] | None:
+    async def handle(self, name: str, arguments: dict) -> Sequence[TextContent | ImageContent] | None:
         """Handle DOM interaction tool calls."""
         if name not in self.TOOLS:
             return None

@@ -3,6 +3,8 @@
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
+
 from playwright.async_api import async_playwright, Page, Browser, Playwright, BrowserContext
 
 
@@ -57,7 +59,7 @@ class BrowserManager:
         self._browser = await self._playwright.chromium.launch(headless=headless)
 
         # Create context with viewport settings if provided
-        context_options = {}
+        context_options: dict[str, Any] = {}
         if viewport_width and viewport_height:
             context_options["viewport"] = {"width": viewport_width, "height": viewport_height}
         else:
@@ -163,12 +165,12 @@ class BrowserManager:
         quality: int | None = None,
     ) -> bytes:
         """Take a screenshot and return as bytes."""
-        kwargs = {"full_page": full_page, "type": image_type}
+        kwargs: dict[str, Any] = {"full_page": full_page, "type": image_type}
         if image_type == "jpeg" and quality is not None:
             kwargs["quality"] = quality
         return await self.page.screenshot(**kwargs)
 
-    async def execute_js(self, script: str) -> any:
+    async def execute_js(self, script: str) -> Any:
         """Execute JavaScript in the page context."""
         return await self.page.evaluate(script)
 

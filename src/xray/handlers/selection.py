@@ -1,13 +1,16 @@
 """Selection and toolbar state handlers."""
 
+from collections.abc import Sequence
 import base64
 from datetime import datetime
 from pathlib import Path
+from typing import cast
 
 from mcp.types import Tool, TextContent, ImageContent
 
 from .base import BaseHandler
 from ..toolbar import ToolbarManager
+from ..toolbar.manager import CaptureState, SuccessResult
 
 
 class SelectionHandler(BaseHandler):
@@ -81,7 +84,7 @@ class SelectionHandler(BaseHandler):
             ),
         ]
 
-    async def handle(self, name: str, arguments: dict) -> list[TextContent | ImageContent] | None:
+    async def handle(self, name: str, arguments: dict) -> Sequence[TextContent | ImageContent] | None:
         """Handle toolbar tool calls."""
         if name not in self.TOOLS:
             return None
@@ -121,7 +124,7 @@ class SelectionHandler(BaseHandler):
         await self._ensure_toolbar()
         return self._text("Toolbar is now visible. Use get_toolbar_state to poll for changes.")
 
-    async def _handle_wait_for_selection(self, arguments: dict) -> list[TextContent | ImageContent]:
+    async def _handle_wait_for_selection(self, arguments: dict) -> Sequence[TextContent | ImageContent]:
         """Handle wait_for_selection tool - blocking, waits for Done."""
         toolbar = await self._ensure_toolbar()
         result = await toolbar.wait_for_done()
@@ -130,12 +133,12 @@ class SelectionHandler(BaseHandler):
             return self._text("Selection cancelled by user.")
 
         if result.get("success") and result.get("data"):
-            data = result["data"]
+            data = cast(SuccessResult, result)["data"]
             return self._format_capture_result(data)
 
         return self._text("Selection failed: no data returned")
 
-    async def _handle_get_toolbar_state(self) -> list[TextContent | ImageContent]:
+    async def _handle_get_toolbar_state(self) -> Sequence[TextContent | ImageContent]:
         """Handle get_toolbar_state tool - non-blocking, returns current state."""
         toolbar = await self._ensure_toolbar()
         data = await toolbar.get_state()
@@ -145,7 +148,7 @@ class SelectionHandler(BaseHandler):
 
         return self._format_capture_result(data)
 
-    def _format_capture_result(self, data: dict) -> list[TextContent | ImageContent]:
+    def _format_capture_result(self, data: CaptureState) -> Sequence[TextContent | ImageContent]:
         """Format the capture result for display."""
         parts = []
 
@@ -202,7 +205,7 @@ class SelectionHandler(BaseHandler):
         await toolbar.clear()
         return self._text("Highlights cleared.")
 
-    async def _handle_get_snapshot(self, arguments: dict) -> list[TextContent | ImageContent]:
+    async def _handle_get_snapshot(self, arguments: dict) -> Sequence[TextContent | ImageContent]:
         """Handle get_snapshot tool - returns a specific snapshot image."""
         snapshot_id = arguments.get("snapshot_id")
         if not snapshot_id:
