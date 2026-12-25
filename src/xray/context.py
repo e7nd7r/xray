@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 class OklchDict(TypedDict):
     """OKLCH color space values."""
 
-    l: float  # Lightness (0-1)
+    l: float  # Lightness (0-1)  # noqa: E741
     c: float  # Chroma (0-0.4+)
     h: float  # Hue (0-360)
 
